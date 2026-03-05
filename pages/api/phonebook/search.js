@@ -6,7 +6,7 @@ export default async function handler(req, res) {
 
   if (!session) {
     res.status(200).json({
-      message: "You must signin.",
+      message: "You must sign in.",
     });
   }
 
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       const { query } = body;
       if (!query) {
         return res.status(422).send({
-          error: ["isisan tidak lengkap"],
+          error: ["Isian tidak lengkap"],
         });
       }
 
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
           `SELECT * FROM phones WHERE LOWER(nama) LIKE LOWER('%${word}%') 
           OR LOWER(kategori) LIKE LOWER('%${word}%') 
           OR LOWER(wilayah) LIKE LOWER('%${word}%') 
-          LIMIT 30 `
+          LIMIT 200`
         );
 
         // push the data to the result if the data is not already in the result

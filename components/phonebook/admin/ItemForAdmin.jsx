@@ -11,22 +11,26 @@ export default function ItemForAdmin({ data, onUpdate, removeItem }) {
     dispatch(
       showNotif({
         status: "Confirm",
-        message: "Kamu yakin akan menghapus data ini",
+        message: "Anda yakin ingin menghapus data ini?",
         action: ["hapusPhone", id, () => removeItem(id)],
       })
     );
-    ;
   };
 
   return (
-    <tr >
-      <td className="px-6 py-4 whitespace-nowrap text-sm ">{data.nama}</td>
-      <td className="px-6 py-4 whitespace-nowrap text-sm ">{data.phone}</td>
-        {/* <p className="overflow-hidden truncate overflow-ellipsis w-52"></p> </td> */}
-      <td className="px-6 py-4 whitespace-nowrap text-sm">{data.kategori}</td>
-      <td className="px-6 py-4 whitespace-nowrap text-sm">{data.wilayah}</td>
-      <td className="px-6 py-4 whitespace-nowrap text-sm ">
-        <a target="_blank" rel="noreferrer" href={data.lokasi}>
+    <tr>
+      <td className="p-3 whitespace-nowrap text-xs">{data.nama}</td>
+      <td className="p-3 whitespace-nowrap text-xs">{data.phone}</td>
+      <td className="p-3 whitespace-nowrap text-xs">{data.kategori}</td>
+      <td className="p-3 whitespace-normal text-xs">{data.wilayah}</td>
+      <td className="p-3 whitespace-normal text-xs">{data.alamat}</td>
+      <td className="p-3 whitespace-nowrap text-xs ">
+        <a
+          className="flex justify-center"
+          target="_blank"
+          rel="noreferrer"
+          href={data.lokasi}
+        >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className="h-6 w-6"
@@ -43,9 +47,11 @@ export default function ItemForAdmin({ data, onUpdate, removeItem }) {
           </svg>
         </a>
       </td>
-      <td className="px-6 py-4 whitespace-nowrap text-sm ">{data.status}</td>
-      <td className="px-6 py-4 whitespace-nowrap text-sm ">{parseDateSQLtoString(data.updated_at)}</td>
-      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+      <td className="p-3 whitespace-nowrap text-xs ">{data.status}</td>
+      <td className="p-3 whitespace-nowrap text-xs ">
+        {parseDateSQLtoString(data.updated_at)}
+      </td>
+      <td className="p-3 whitespace-nowrap text-xs font-medium">
         <button onClick={() => onUpdate(data)} className="pr-2">
           Update
         </button>
@@ -56,5 +62,3 @@ export default function ItemForAdmin({ data, onUpdate, removeItem }) {
     </tr>
   );
 }
-
-

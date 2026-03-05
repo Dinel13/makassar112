@@ -1,110 +1,224 @@
-import { useSession } from "next-auth/client"
+import { useSession } from "next-auth/client";
 import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 
-import CardMain from "../../components/dashboard/CardMain";
+const BuatHiglight = dynamic(
+  () => import("../../components/dashboard/BuatHiglight"),
+  { loading: () => <p>Loading...</p> }
+);
+const HglUser = dynamic(() => import("../../components/dashboard/HglUser"), {
+  loading: () => <p>Loading...</p>,
+});
+const HglLaporan = dynamic(
+  () => import("../../components/dashboard/HglLaporan"),
+  { loading: () => <p>Loading...</p> }
+);
+const UpdateExcel = dynamic(
+  () => import("../../components/dashboard/UpdateExcel"),
+  { loading: () => <p>Loading...</p> }
+);
 import LaporanTerbaru from "../../components/dashboard/LaporanTerbaru";
 import Loading from "../../components/loading/Loading";
+import { showNotif } from "../../store/notifSlice";
+import { useDispatch } from "react-redux";
+import CardCategory from "../../components/dashboard/CardCategory";
 
 export default function Dashbord() {
   const router = useRouter();
-  const [session, loading] = useSession()
-  
+  const [session, loading] = useSession();
+  const [upload, setUpload] = useState(false);
+  const [buatHgl, setBuatHgl] = useState(false);
+  const [dataHg, setDataHg] = useState([]);
+  const [dataHgFr, setDataHgFr] = useState([]); // higight front user
+  const [mustRfrs, setMustRfrs] = useState(false);
+  const [dataCard, setDataCard] = useState(null);
+  const dispatch = useDispatch();
+
   if (!loading && !session) {
     router.push("/masuk");
   }
 
-  if (loading) return <Loading />
+  useEffect(() => {
+    const getData = async () => {
+      try {
+        const result = await fetch(
+          `../api/laporan/summary`,
+          {
+            method: "GET",
+          }
+        );
+        const dataRes = await result.json();
+        if (!result.ok) {
+          throw new Error(dataRes.error || "Tidak bisa mendapat data");
+        }
+        setDataCard(dataRes);
+      } catch (error) {
+        dispatch(
+          showNotif({
+            status: "Error",
+            message: error.message,
+            action: null,
+          })
+        );
+      }
+    };
+    getData();
+  }, [dispatch]);
+
+  if (loading) return <Loading />;
 
   return (
-    <div className="container mx-auto px-6 py-8 min-h-screen">
-      <h3 className="text-title font-medium">Dashboard</h3>
-      {/* <div className="mt-4">
-        <div className="flex flex-wrap -mx-4">
-          <CardMain number="521" text="Phonebook">
-            <svg
-              className="h-9 w-9"
-              viewBox="0 0 28 30"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M18.2 9.08889C18.2 11.5373 16.3196 13.5222 14 13.5222C11.6804 13.5222 9.79999 11.5373 9.79999 9.08889C9.79999 6.64043 11.6804 4.65556 14 4.65556C16.3196 4.65556 18.2 6.64043 18.2 9.08889Z"
-                fill="currentColor"
-              ></path>
-              <path
-                d="M25.2 12.0444C25.2 13.6768 23.9464 15 22.4 15C20.8536 15 19.6 13.6768 19.6 12.0444C19.6 10.4121 20.8536 9.08889 22.4 9.08889C23.9464 9.08889 25.2 10.4121 25.2 12.0444Z"
-                fill="currentColor"
-              ></path>
-              <path
-                d="M19.6 22.3889C19.6 19.1243 17.0927 16.4778 14 16.4778C10.9072 16.4778 8.39999 19.1243 8.39999 22.3889V26.8222H19.6V22.3889Z"
-                fill="currentColor"
-              ></path>
-              <path
-                d="M8.39999 12.0444C8.39999 13.6768 7.14639 15 5.59999 15C4.05359 15 2.79999 13.6768 2.79999 12.0444C2.79999 10.4121 4.05359 9.08889 5.59999 9.08889C7.14639 9.08889 8.39999 10.4121 8.39999 12.0444Z"
-                fill="currentColor"
-              ></path>
-              <path
-                d="M22.4 26.8222V22.3889C22.4 20.8312 22.0195 19.3671 21.351 18.0949C21.6863 18.0039 22.0378 17.9556 22.4 17.9556C24.7197 17.9556 26.6 19.9404 26.6 22.3889V26.8222H22.4Z"
-                fill="currentColor"
-              ></path>
-              <path
-                d="M6.64896 18.0949C5.98058 19.3671 5.59999 20.8312 5.59999 22.3889V26.8222H1.39999V22.3889C1.39999 19.9404 3.2804 17.9556 5.59999 17.9556C5.96219 17.9556 6.31367 18.0039 6.64896 18.0949Z"
-                fill="currentColor"
-              ></path>
-            </svg>
-          </CardMain>
-          <CardMain number="200,521" text="Laporan">
-            <svg
-              className="h-9 w-9"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M17 14v6m-3-3h6M6 10h2a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2zm10 0h2a2 2 0 002-2V6a2 2 0 00-2-2h-2a2 2 0 00-2 2v2a2 2 0 002 2zM6 20h2a2 2 0 002-2v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2z"
-              ></path>
-            </svg>
-          </CardMain>
-          <CardMain number="261" text="Kategori">
-            <svg
-              className="h-9 w-9"
-              viewBox="0 0 28 28"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M6.99998 11.2H21L22.4 23.8H5.59998L6.99998 11.2Z"
-                fill="currentColor"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              ></path>
-              <path
-                d="M9.79999 8.4C9.79999 6.08041 11.6804 4.2 14 4.2C16.3196 4.2 18.2 6.08041 18.2 8.4V12.6C18.2 14.9197 16.3196 16.8 14 16.8C11.6804 16.8 9.79999 14.9197 9.79999 12.6V8.4Z"
-                stroke="currentColor"
-                strokeWidth="2"
-              ></path>
-            </svg>
-          </CardMain>
+    <>
+      <div className="container mx-auto px-2 py-8 min-h-screen">
+        <div className="flex gap-x-3 gap-y-6 justify-between items-center">
+          <h3 className="text-title font-medium">Dashboard</h3>
+          <button onClick={() => setUpload(true)} className="btn-pri py-1 px-3">
+            Perbaharui
+          </button>
         </div>
-      </div> */}
 
-
-
-      <div className="flex flex-col mt-12">
-        <h3 className="text-subtitle font-medium mb-4">Hightlight laporan</h3>
-        <div className="-my-2 py-2 overflow-x-auto sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          <div className="align-middle inline-block min-w-full shadow overflow-hidden sm:rounded-lg border-b dark-card ">
-            SADSA
+        {dataCard && (
+          <div className="flex justify-center flex-wrap gap-5 mt-10 mb-16">
+            <CardCategory title="HOMECARE" total={dataCard.homecare.total}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-8 w-8"
+                aria-hidden="true"
+                role="img"
+                preserveAspectRatio="xMidYMid meet"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M19 2H9c-1.103 0-2 .897-2 2v5.586l-4.707 4.707A1 1 0 0 0 3 16v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V4c0-1.103-.897-2-2-2zm-8 18H5v-5.586l3-3l3 3V20zm8 0h-6v-4a.999.999 0 0 0 .707-1.707L9 9.586V4h10v16z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M11 6h2v2h-2zm4 0h2v2h-2zm0 4.031h2V12h-2zM15 14h2v2h-2zm-8 1h2v2H7z"
+                  fill="currentColor"
+                />
+              </svg>
+            </CardCategory>
+            <CardCategory title="COVID-19" total={dataCard.covid.total}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-8 w-8 "
+                aria-hidden="true"
+                role="img"
+                preserveAspectRatio="xMidYMid meet"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M9.5 12c0 .55-.45 1-1 1s-1-.45-1-1s.45-1 1-1s1 .45 1 1zm4.25-2c.55 0 1-.45 1-1s-.45-1-1-1s-1 .45-1 1s.45 1 1 1zm-3.5 0c.55 0 1-.45 1-1s-.45-1-1-1s-1 .45-1 1s.45 1 1 1zm0 4c-.55 0-1 .45-1 1s.45 1 1 1s1-.45 1-1s-.45-1-1-1zM22 11.25v1.5c0 .41-.34.75-.75.75s-.75-.34-.75-.75h-1.54a6.978 6.978 0 0 1-1.52 3.65l1.09 1.09l.01-.01c.29-.29.77-.29 1.06 0c.29.29.29.77 0 1.06l-1.06 1.06c-.29.29-.77.29-1.06 0a.752.752 0 0 1-.01-1.05l-1.09-1.09a7.015 7.015 0 0 1-3.64 1.51v1.54h.01c.41 0 .75.34.75.75s-.34.75-.75.75h-1.5c-.41 0-.75-.34-.75-.75s.33-.74.74-.75v-1.55a6.948 6.948 0 0 1-3.63-1.51l-1.09 1.09l.01.01c.29.29.29.77 0 1.06c-.29.29-.77.29-1.06 0L4.4 18.54a.754.754 0 0 1 0-1.06c.29-.29.76-.29 1.05-.01l1.09-1.09a6.89 6.89 0 0 1-1.5-3.63H3.5c0 .41-.34.75-.75.75S2 13.16 2 12.75v-1.5c0-.41.34-.75.75-.75s.75.34.75.75h1.54c.15-1.37.69-2.61 1.5-3.63L5.45 6.53c-.29.28-.76.28-1.05-.01a.754.754 0 0 1 0-1.06L5.46 4.4c.29-.29.77-.29 1.06 0c.29.29.29.77 0 1.06l-.01.01L7.6 6.56a6.982 6.982 0 0 1 3.63-1.51V3.5a.753.753 0 0 1-.74-.75a.77.77 0 0 1 .76-.75h1.5c.41 0 .75.34.75.75s-.34.75-.75.75h-.01v1.54c1.37.14 2.62.69 3.64 1.51l1.09-1.09a.742.742 0 0 1 .01-1.05c.29-.29.77-.29 1.06 0l1.06 1.06c.29.29.29.77 0 1.06s-.77.29-1.06 0l-.01-.01l-1.09 1.08a7.025 7.025 0 0 1 1.52 3.65h1.54c0-.41.34-.75.75-.75s.75.34.75.75zM17 12c0-2.76-2.24-5-5-5s-5 2.24-5 5s2.24 5 5 5s5-2.24 5-5zm-5-1c-.55 0-1 .45-1 1s.45 1 1 1s1-.45 1-1s-.45-1-1-1zm3.5 0c-.55 0-1 .45-1 1s.45 1 1 1s1-.45 1-1s-.45-1-1-1zm-1.75 3c-.55 0-1 .45-1 1s.45 1 1 1s1-.45 1-1s-.45-1-1-1z"
+                  fill="currentColor"
+                />
+              </svg>
+            </CardCategory>
+            <CardCategory title="LAMPU JALAN" total={dataCard.lampuJalan.total}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-8 w-8 "
+                aria-hidden="true"
+                role="img"
+                preserveAspectRatio="xMidYMid meet"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M13 6.06V3h-2v3.06c-4.5.5-8 4.31-8 8.93C3 16.1 3.9 17 5.01 17H8c0 2.21 1.79 4 4 4s4-1.79 4-4h2.99c1.11 0 2.01-.9 2.01-2.01c0-4.62-3.5-8.43-8-8.93zM12 15H5c0-3.86 3.14-7 7-7s7 3.14 7 7h-7z"
+                  fill="currentColor"
+                />
+              </svg>
+            </CardCategory>
+            <CardCategory title="KRIMINAL" total={dataCard.kriminalitas.total}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-8 w-8 "
+                aria-hidden="true"
+                role="img"
+                width="1em"
+                height="1em"
+                preserveAspectRatio="xMidYMid meet"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91c4.59-1.15 8-5.86 8-10.91V5l-8-3zm6 9.09c0 4-2.55 7.7-6 8.83c-3.45-1.13-6-4.82-6-8.83v-4.7l6-2.25l6 2.25v4.7zM9.91 8.5L8.5 9.91L10.59 12L8.5 14.09l1.41 1.41L12 13.42l2.09 2.08l1.41-1.41L13.42 12l2.08-2.09l-1.41-1.41L12 10.59L9.91 8.5z"
+                  fill="currentColor"
+                />
+              </svg>
+            </CardCategory>
+            <CardCategory title="KEBAKARAN" total={dataCard.kebakaran.total}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-8 w-8 "
+                aria-hidden="true"
+                role="img"
+                width="1em"
+                height="1em"
+                preserveAspectRatio="xMidYMid meet"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 17c0 .55-.45 1-1 1h-1v-1c0-.55-.45-1-1-1h-1.15c.71-.85 1.15-1.89 1.15-3c0-1.89-1.09-2.84-1.85-3.36c-1.86-1.27-2.23-2.78-2.25-3.72a.507.507 0 0 0-.77-.43c-5.8 3.43-5.15 7-5.13 7.51c.03.96.49 2.07 1.24 3H7c-.55 0-1 .45-1 1v1H5c-.55 0-1-.45-1-1V5c0-.55.45-1 1-1h14c.55 0 1 .45 1 1v14zm-6.8-5.26c-.08-.46-.07-.85.08-1.28c.54 1.21 2.15 1.64 1.98 3.18c-.19 1.69-2.11 2.37-3.39 1.32c.76-.24 1.4-1.04 1.53-1.63c.12-.55-.11-1.04-.2-1.59z"
+                  fill="currentColor"
+                />
+              </svg>
+            </CardCategory>
           </div>
+        )}
+
+        <div className="flex flex-col-reverse lg:flex-row gap-y-10 gap-x-6 xl:gap-y-8 my-10">
+          <LaporanTerbaru dataHg={dataHg} mustRfrs={mustRfrs} />
+          {dataHg &&
+          dataHg.length === 0 &&
+          dataHgFr &&
+          dataHgFr.length === 0 ? (
+            <div className="lg:w-3/12 lg:-mt-206">
+              <HglLaporan dataHg={dataHg} setDataHg={setDataHg} />
+              <HglUser dataHg={dataHgFr} setDataHg={setDataHgFr} />
+            </div>
+          ) : (
+            <div className="lg:w-1/2 lg:-mt-206 ">
+              <HglLaporan dataHg={dataHg} setDataHg={setDataHg} />
+              <HglUser dataHg={dataHgFr} setDataHg={setDataHgFr} />
+            </div>
+          )}
         </div>
+        {upload && (
+          <UpdateExcel
+            setMustRfrs={setMustRfrs}
+            cancel={() => setUpload(false)}
+          />
+        )}
+        {buatHgl && (
+          <BuatHiglight
+            setData={setDataHgFr}
+            cancel={() => setBuatHgl(false)}
+          />
+        )}
       </div>
 
-      <LaporanTerbaru />
-    </div>
+      <div className="fixed right-8 bottom-4">
+        <button
+          onClick={() => setBuatHgl(true)}
+          className="btn-pri py-1 px-3 flex flex-col items-center justify-center text-sm rounded-lg shadow-2xl"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+          Highlight
+        </button>
+      </div>
+    </>
   );
 }

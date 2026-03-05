@@ -30,8 +30,16 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
+next.config.js
+
 # vercel
 .vercel
 
 
 /lib/db.js
+
+.idea/
+
+/upload
+/public/files/bg.jpeg
+/report

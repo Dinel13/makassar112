@@ -13,10 +13,9 @@ export default function ErrorModal() {
   const realAction = useCallback(() => {
     if (status === "Confirm") {
       const deleteData = async (id) => {
-         console.log(action);
         try {
           const result = await fetch(
-            `${process.env.NEXT_PUBLIC_URL}/phonebook/delete`,
+            `../api/phonebook/delete`,
             {
               method: "DELETE",
               headers: {
@@ -29,7 +28,6 @@ export default function ErrorModal() {
           );
           const data = await result.json();
           if (!result.ok) {
-            console.log(data);
             throw new Error(data.error || "Tidak bisa menghapus data");
           }
           dispatch(
@@ -61,7 +59,7 @@ export default function ErrorModal() {
 
   React.useEffect(() => {
     setShowModal(message);
-    setModal(document.getElementById("yakin"));
+    setModal(document.getElementById("Yakin"));
 
     // to alwys hidden modal if no click the yakin
     window.onclick = function (event) {
@@ -74,6 +72,9 @@ export default function ErrorModal() {
 
   React.useEffect(() => {
     let timer;
+    {
+      /* auto hide jika bukan modal confirm */
+    }
     if (showModal && message && status !== "Confirm") {
       timer = setTimeout(() => hideModal(), 4000);
     }
@@ -100,7 +101,7 @@ export default function ErrorModal() {
               {status === "Confirm" ? (
                 <div className="flex items-center justify-end p-4 border-t border-solid border-blueGray-200 rounded-b">
                   <button
-                    className="btn-pri font-medium uppercase text-sm px-6 py-2 mr-2"
+                    className="btn-sec font-medium uppercase text-sm px-6 py-2 mr-2"
                     type="button"
                     onClick={hideModal}
                   >
@@ -108,17 +109,17 @@ export default function ErrorModal() {
                   </button>
                   <button
                     id="yakin"
-                    className="btn-sec font-medium uppercase text-sm px-6 py-2"
+                    className="btn-pri font-medium uppercase text-sm px-6 py-2"
                     type="button"
                     onClick={realAction}
                   >
-                    Yakin
+                    Hapus
                   </button>
                 </div>
               ) : (
                 <div className="flex items-center justify-end p-4 border-t border-gray-400 rounded-b">
                   <button
-                    className="btn-sec font-medium uppercase text-sm px-6 py-2"
+                    className="btn-pri font-medium uppercase text-sm px-6 py-2"
                     type="button"
                     onClick={hideModal}
                   >

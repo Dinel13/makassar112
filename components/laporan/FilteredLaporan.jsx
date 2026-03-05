@@ -1,32 +1,88 @@
 import DataTable, { createTheme } from "react-data-table-component";
 import { useSelector } from "react-redux";
+import dynamic from "next/dynamic";
 
 import { parseDateSQLtoString } from "../../lib/time";
 import { selectIsDark } from "../../store/themeSlice";
-import ExportExcel from "../button/ExportExcel";
-import ExportPDF from "../button/ExportPDF";
 import { NoData, SortIcon } from "../table/helper";
+import ExpandebleTable from "./ExpandebleTable";
+const ExportExcel = dynamic(() => import("../button/ExportExcel"), {
+  loading: () => <p>Loading...</p>,
+});
+const ExportPDFF = dynamic(() => import("../button/ExportPDFF"), {
+  loading: () => <p>Loading...</p>,
+});
 
 const columns = [
   {
-    name: "Nama Kontak",
-    selector: (row) => row.alamat,
+    name: "Id",
+    selector: (row) => row.id,
     sortable: true,
+    grow: 0,
+    omit: true,
   },
   {
-    name: "Nomor Kontak",
+    name: "Kategori",
+    selector: (row) => row.kategori.replace("/", " "),
+    sortable: true,
+    wrap: true,
+    grow: 0,
+  },
+  {
+    name: "Deskripsi",
     selector: (row) => row.deskripsi,
     sortable: true,
+    wrap: true,
+    grow: 2,
   },
   {
-    name: "Nomor Kontak",
-    selector: (row) => row.kategori,
+    name: "Kecamatan",
+    selector: (row) => row.kecamatan,
     sortable: true,
+    wrap: true,
+    grow: 1,
   },
   {
-    name: "Diupdate",
-    selector: (row) => parseDateSQLtoString(row.updated_at),
+    name: "Kelurahan",
+    selector: (row) => row.kelurahan,
     sortable: true,
+    wrap: true,
+    grow: 1,
+  },
+  {
+    name: "Lokasi",
+    selector: (row) => row.lokasi,
+    sortable: true,
+    wrap: true,
+    grow: 2,
+  },
+  {
+    name: "Pelapor",
+    selector: (row) => row.pelapor,
+    sortable: true,
+    wrap: true,
+    grow: 1,
+  },
+  {
+    name: "No. Pelapor",
+    selector: (row) => row.telp,
+    sortable: true,
+    wrap: true,
+    grow: 1,
+  },
+  {
+    name: "Waktu Lapor",
+    selector: (row) => parseDateSQLtoString(row.created_at),
+    sortable: true,
+    wrap: true,
+    grow: 0,
+  },
+  {
+    name: "Agen L1",
+    selector: (row) => row.agen1,
+    wrap: true,
+    sortable: true,
+    grow: 1,
   },
 ];
 
@@ -56,19 +112,47 @@ createTheme(
   "dark"
 );
 
-export default function FilteredLaporan({ data }) {
+const customStyles = {
+  table: {
+    style: {
+      paddingLeft: "6px", // override the cell padding for head cells
+    },
+  },
+  headCells: {
+    style: {
+      paddingLeft: "4px", // override the cell padding for head cells
+      paddingRight: "4px",
+    },
+  },
+  cells: {
+    style: {
+      padding: "4px", // override the cell padding for data cells
+    },
+  },
+};
+
+export default function FilteredLaporan({ data, keyword }) {
   const isDark = useSelector(selectIsDark);
 
   return (
     <div className="flex flex-col my-12">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-        <h2 className="text-subtitle font-medium  text-center">
-          Hasil pencarian
+        <h2 className="text-subtitle font-medium">
+          Hasil Pencarian
+          {keyword &&
+            keyword.map((item) => (
+              <p className="text-sm font-extralight" key={item.key}>
+                {item.key} : {item.value}
+              </p>
+            ))}
         </h2>
-        <div className="flex justify-end items-center gap-2">
-          <ExportPDF data={data} />
-          <ExportExcel data={data} />
-        </div>
+
+        {data && data.length > 0 && (
+          <div className="flex justify-end items-center gap-2">
+            <ExportExcel data={data} name="Filter-laporan" />
+            <ExportPDFF data={data} name="Filter-laporan" />
+          </div>
+        )}
       </div>
       <div className="dark-card rounded-xl py-2">
         <DataTable
@@ -79,10 +163,12 @@ export default function FilteredLaporan({ data }) {
           columns={columns}
           data={data}
           theme={isDark ? "solarized" : "light"}
-          sortIcon={<SortIcon />}
-          // striped
           noDataComponent={<NoData />}
+          responsive={true}
+          expandableRows
+          expandableRowsComponent={ExpandebleTable}
           highlightOnHover
+          customStyles={customStyles}
         ></DataTable>
       </div>
     </div>
